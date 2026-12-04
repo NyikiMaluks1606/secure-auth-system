@@ -1,6 +1,7 @@
 package com.hinyikiwile.secureauthsystem.controller;
 
 import com.hinyikiwile.secureauthsystem.entity.User;
+import com.hinyikiwile.secureauthsystem.exception.UserNotFoundException;
 import com.hinyikiwile.secureauthsystem.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class UserController {
 
         User user = userService.getUserByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found."));
+                        new UserNotFoundException("User not found."));
 
         return new UserProfileResponse(
                 user.getId(),

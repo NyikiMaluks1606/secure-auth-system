@@ -2,10 +2,13 @@ package com.hinyikiwile.secureauthsystem.service;
 
 import com.hinyikiwile.secureauthsystem.entity.User;
 import com.hinyikiwile.secureauthsystem.entity.VerificationToken;
+import com.hinyikiwile.secureauthsystem.exception.InvalidVerificationTokenException;
+import com.hinyikiwile.secureauthsystem.exception.VerificationTokenExpiredException;
 import com.hinyikiwile.secureauthsystem.repository.UserRepository;
 import com.hinyikiwile.secureauthsystem.repository.VerificationTokenRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.time.Instant;
@@ -27,6 +30,7 @@ public class VerificationTokenService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public VerificationToken createVerificationToken(User user) {
 
         verificationTokenRepository.findByUser(user)
@@ -47,15 +51,20 @@ public class VerificationTokenService {
         return verificationTokenRepository.save(verificationToken);
     }
 
+    @Transactional
     public void verifyToken(String token) {
 
         VerificationToken verificationToken =
                 verificationTokenRepository.findByToken(token)
                         .orElseThrow(() ->
-                                new RuntimeException("Invalid verification token."));
+                                new InvalidVerificationTokenException(
+                                        "Invalid verification token."
+                                ));
 
         if (verificationToken.getExpiryDate().isBefore(Instant.now())) {
-            throw new RuntimeException("Verification token has expired.");
+            throw new VerificationTokenExpiredException(
+                    "Verification token has expired."
+            );
         }
 
         User user = verificationToken.getUser();

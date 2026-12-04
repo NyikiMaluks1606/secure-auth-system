@@ -4,6 +4,7 @@ import com.hinyikiwile.secureauthsystem.dto.LoginResponse;
 import com.hinyikiwile.secureauthsystem.entity.RefreshToken;
 import com.hinyikiwile.secureauthsystem.entity.User;
 import com.hinyikiwile.secureauthsystem.entity.VerificationToken;
+import com.hinyikiwile.secureauthsystem.exception.UserNotFoundException;
 import com.hinyikiwile.secureauthsystem.repository.UserRepository;
 import com.hinyikiwile.secureauthsystem.dto.RegisterRequest;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import com.hinyikiwile.secureauthsystem.entity.Role;
 import org.springframework.transaction.annotation.Transactional;
 import com.hinyikiwile.secureauthsystem.repository.RefreshTokenRepository;
 import com.hinyikiwile.secureauthsystem.repository.VerificationTokenRepository;
+import com.hinyikiwile.secureauthsystem.exception.EmailAlreadyExistsException;
 
 
 import java.util.List;
@@ -57,7 +59,9 @@ public class UserService implements UserDetailsService {
     public User registerUser(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email is already registered.");
+            throw new EmailAlreadyExistsException(
+                    "Email is already registered."
+            );
         }
 
         User user = new User();
@@ -142,7 +146,7 @@ public class UserService implements UserDetailsService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found."));
+                        new UserNotFoundException("User not found."));
 
         user.setRole(newRole);
 
@@ -151,12 +155,14 @@ public class UserService implements UserDetailsService {
 
     @Transactional
     public void deleteUser(Long id) {
+
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found."));
+                        new UserNotFoundException("User not found."));
 
         refreshTokenRepository.deleteByUser(user);
         verificationTokenRepository.deleteByUser(user);
+
         userRepository.delete(user);
     }
 }

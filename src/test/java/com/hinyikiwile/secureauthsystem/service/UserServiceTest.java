@@ -3,12 +3,20 @@ package com.hinyikiwile.secureauthsystem.service;
 import com.hinyikiwile.secureauthsystem.dto.LoginResponse;
 import com.hinyikiwile.secureauthsystem.entity.RefreshToken;
 
+import com.hinyikiwile.secureauthsystem.entity.VerificationToken;
 import com.hinyikiwile.secureauthsystem.jwt.JwtService;
+import com.hinyikiwile.secureauthsystem.repository.RefreshTokenRepository;
 import com.hinyikiwile.secureauthsystem.repository.UserRepository;
+import com.hinyikiwile.secureauthsystem.repository.VerificationTokenRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.hinyikiwile.secureauthsystem.service.VerificationTokenService;
+import com.hinyikiwile.secureauthsystem.service.EmailService;
+
+import com.hinyikiwile.secureauthsystem.exception.EmailAlreadyExistsException;
 
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -39,6 +47,18 @@ public class UserServiceTest {
     @Mock
     private RefreshTokenService refreshTokenService;
 
+    @Mock
+    private VerificationTokenService verificationTokenService;
+
+    @Mock
+    private EmailService emailService;
+
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Mock
+    private VerificationTokenRepository verificationTokenRepository;
+
     @InjectMocks
     private UserService userService;
 
@@ -61,6 +81,12 @@ public class UserServiceTest {
         when(userRepository.save(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        VerificationToken verificationToken = new VerificationToken();
+        verificationToken.setToken("verification-token");
+
+        when(verificationTokenService.createVerificationToken(any(User.class)))
+                .thenReturn(verificationToken);
+
         // Act
         User savedUser = userService.registerUser(request);
 
@@ -72,10 +98,19 @@ public class UserServiceTest {
         assertEquals("john@gmail.com", savedUser.getEmail());
         assertEquals("encryptedPassword", savedUser.getPassword());
         assertEquals(Role.USER, savedUser.getRole());
+        assertFalse(savedUser.isEnabled());
 
         verify(userRepository).existsByEmail("john@gmail.com");
         verify(passwordEncoder).encode("password123");
         verify(userRepository).save(any(User.class));
+
+        verify(verificationTokenService).createVerificationToken(any(User.class));
+
+        verify(emailService).sendVerificationEmail(
+                "john@gmail.com",
+                "John",
+                "verification-token"
+        );
     }
 
     @Test
@@ -119,6 +154,7 @@ public class UserServiceTest {
         User user = new User();
         user.setEmail("john@gmail.com");
         user.setPassword("encryptedPassword");
+        user.setEnabled(true);
 
         when(userRepository.findByEmail("john@gmail.com"))
                 .thenReturn(Optional.of(user));
@@ -163,6 +199,7 @@ public class UserServiceTest {
         User user = new User();
         user.setEmail("john@gmail.com");
         user.setPassword("encryptedPassword");
+        user.setEnabled(true);
 
         when(userRepository.findByEmail("john@gmail.com"))
                 .thenReturn(Optional.of(user));

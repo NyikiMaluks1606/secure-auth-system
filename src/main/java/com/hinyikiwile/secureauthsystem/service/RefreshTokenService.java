@@ -1,5 +1,7 @@
 package com.hinyikiwile.secureauthsystem.service;
 
+import com.hinyikiwile.secureauthsystem.exception.InvalidRefreshTokenException;
+import com.hinyikiwile.secureauthsystem.exception.RefreshTokenExpiredException;
 import com.hinyikiwile.secureauthsystem.jwt.JwtService;
 import com.hinyikiwile.secureauthsystem.repository.RefreshTokenRepository;
 import com.hinyikiwile.secureauthsystem.repository.UserRepository;
@@ -55,25 +57,32 @@ public class RefreshTokenService {
         return refreshTokenRepository.save(refreshToken);
     }
 
+
     public RefreshToken verifyExpiration(RefreshToken token) {
 
         if (token.getExpiryDate().isBefore(Instant.now())) {
 
             refreshTokenRepository.delete(token);
 
-            throw new RuntimeException("Refresh token has expired. Please log in again.");
+            throw new RefreshTokenExpiredException(
+                    "Refresh token has expired. Please log in again."
+            );
         }
 
         return token;
     }
 
+
     public RefreshToken findByToken(String token) {
 
         return refreshTokenRepository.findByToken(token)
                 .orElseThrow(() ->
-                        new RuntimeException("Refresh token not found."));
+                        new InvalidRefreshTokenException(
+                                "Invalid refresh token."
+                        ));
     }
 
+    @Transactional(noRollbackFor = RefreshTokenExpiredException.class)
     public String refreshAccessToken(String refreshToken) {
 
         RefreshToken token = findByToken(refreshToken);

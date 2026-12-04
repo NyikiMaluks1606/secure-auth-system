@@ -1,16 +1,18 @@
+
 package com.hinyikiwile.secureauthsystem.exception;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class ErrorResponse {
-    private boolean success;
-    private String message;
-    private LocalDateTime timestamp;
+
+    private final boolean success;
+    private final String message;
+    private final Instant timestamp;
 
     public ErrorResponse(boolean success, String message) {
         this.success = success;
         this.message = message;
-        this.timestamp = LocalDateTime.now();
+        this.timestamp = Instant.now();
     }
 
     public boolean isSuccess() {
@@ -21,7 +23,7 @@ public class ErrorResponse {
         return message;
     }
 
-    public LocalDateTime getTimestamp() {
+    public Instant getTimestamp() {
         return timestamp;
     }
 }

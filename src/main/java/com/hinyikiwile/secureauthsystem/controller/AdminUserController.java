@@ -1,6 +1,7 @@
 package com.hinyikiwile.secureauthsystem.controller;
 
 import com.hinyikiwile.secureauthsystem.dto.UpdateUserRoleRequest;
+import com.hinyikiwile.secureauthsystem.exception.UserNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +48,7 @@ public class AdminUserController {
 
         User user = userService.getUserById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found."));
+                        new UserNotFoundException("User not found."));
 
         return new UserProfileResponse(
                 user.getId(),
