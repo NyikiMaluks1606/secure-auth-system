@@ -268,6 +268,6 @@ This project has provided practical experience with:
 
 **Hinyikiwile Maluleke**
 
-BSc Information Technology | Aspiring Software Developer
+Software Developer | BSc Information Technology
 
-Interested in backend engineering, full-stack development, API design and building practical software solutions.
+Focused on building secure backend systems, REST APIs and full-stack applications using modern software development technologies.
